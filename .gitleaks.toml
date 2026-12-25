@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Rarities of Yu-Gi-Oh! in the key of a card, such as yugioh-lob-000-secret-rare"
+regexTarget = "line"
+regexes = ['''"yugioh-[a-z0-9-]+-secret-rare"''']
