@@ -4,11 +4,8 @@
 import { z } from "zod";
 import { Takes } from "./collections.ts";
 import { writing } from "./core.ts";
-import { notFound, nothing } from "./errors.ts";
+import { notFound } from "./errors.ts";
 import { ChangeId, CollectionId } from "./values.ts";
-
-/** The change was already taken back, for example from another window. */
-export const alreadyUndone = nothing;
 
 /** Why a change cannot be taken back. Nothing was changed, not even in part. */
 export const undoRefused = z.strictObject({
@@ -51,6 +48,9 @@ export const UndoNote = z.discriminatedUnion("kind", [
   /** The name was taken meanwhile, so the thing came back with another one. */
   z.strictObject({ kind: z.literal("renamed"), name: z.string() }),
 ]);
+
+/** The change was already taken back, from another window or by a press whose answer was lost. For the screen it is a yes, with the notes of that time. */
+export const alreadyUndone = z.strictObject({ notes: z.array(UndoNote) });
 
 /**
  * Takes back one change, once. It works until the end of the day after the change.

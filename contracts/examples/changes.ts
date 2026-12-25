@@ -10,6 +10,9 @@ export const examples: Examples<typeof changes> = {
         { kind: "copiesLeftOut", copies: 2, because: "notAccepted", takes: { kind: "game", game: "magic" } },
       ],
     },
-    refusals: { undoRefused: { reason: "copiesAssigned", copies: 1, collections: [{ collectionId: "7", name: "Trade binder" }] } },
+    refusals: {
+      alreadyUndone: { notes: [{ kind: "copiesLeftOut", copies: 2, because: "used", takes: null }] },
+      undoRefused: { reason: "copiesAssigned", copies: 1, collections: [{ collectionId: "7", name: "Trade binder" }] },
+    },
   },
 };

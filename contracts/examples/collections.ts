@@ -64,12 +64,13 @@ export const examples: Examples<typeof collections> = {
       goal: { progress: { have: 29, places: 126, unknown: 0 }, whole: { have: 29, places: 126, unknown: 0 }, fillable: 9, elsewhere: 2 },
     },
   },
+  // A collection that completes a custom set with cards of two games, with one game chosen
   binder: {
-    input: { collectionId: "7", game: "yugioh", pages: 1 },
+    input: { collectionId: "9", game: "yugioh", pages: 1 },
     output: {
       order: "number",
       missing: true,
-      pages: 14,
+      pages: 1,
       sheets: [
         {
           page: 1,
@@ -86,11 +87,11 @@ export const examples: Examples<typeof collections> = {
           ],
         },
       ],
-      total: 126,
+      total: 2,
       found: null,
       movable: false,
       arranged: false,
-      grey: false,
+      grey: true,
     },
   },
   copies: {

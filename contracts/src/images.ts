@@ -48,6 +48,20 @@ export const set = fileRoute({
 });
 
 /**
+ * The pictures of the binder page on the login and on the registration, the only ones that need no session.
+ * The server has the list of the nine cards, so nobody can ask for another one. When a picture is not there the screen draws the front.
+ */
+export const door = fileRoute({
+  name: "images.door",
+  who: "guest",
+  method: "GET",
+  path: "/api/images/door/{place}",
+  returns: ["image/webp"],
+  input: z.strictObject({ place: z.string().regex(/^[1-9]$/) }),
+  errors: { notFound, sourceNotAnswering },
+});
+
+/**
  * Asks the source again for the picture of a card, when it was wrong or has changed. If the source does not answer, the old one stays.
  * It is a route and not a writing, because it waits for another site and changes nothing that belongs to the person.
  */

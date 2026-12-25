@@ -6,7 +6,7 @@ import { fileRoute, reading } from "./core.ts";
 import { notFound } from "./errors.ts";
 import { Day, Game, Moment } from "./values.ts";
 
-/** Says "ok" when the app can read its database. Docker asks it every few seconds, so it needs no session and tells nothing else. Without the database the status is 503. */
+/** Says "ok" when the app can read its database. Docker asks it every few seconds, so it needs no session. Without the database the status is 503. The header `x-app-build` has the build that is running. A page that is open asks too, before it reads itself again, and says for whom it was drawn: the status is 401 when the session is not of that person any more. */
 export const check = fileRoute({
   name: "health.check",
   method: "GET",

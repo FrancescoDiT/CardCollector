@@ -51,6 +51,20 @@ test("what only the administrator can do does not exist for the others", () => {
   for (const { operation } of all) if (operation.who === "administrator") assert.ok("notFound" in operation.errors, operation.name);
 });
 
+test("only these work without a session", () => {
+  // A new one is added here on purpose, and in WU-13, step 6.
+  const open = all.filter(({ operation }) => operation.who === "guest").map(({ operation }) => operation.name);
+  assert.deepEqual(open.sort(), [
+    "accounts.register",
+    "accounts.registration",
+    "accounts.signIn",
+    "accounts.signOut",
+    "health.check",
+    "images.door",
+    "notices.calendarFeed",
+  ]);
+});
+
 test("who receives a file can say that it is too large", () => {
   for (const { operation } of all) if (operation.kind === "file" && operation.sends) assert.ok("fileTooLarge" in operation.errors, operation.name);
 });
