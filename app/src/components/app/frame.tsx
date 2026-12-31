@@ -6,6 +6,7 @@ import type { Call, OutputOf, Result } from "@/contracts/core.ts";
 import { SETTINGS, type change as saving, type frame as contract, type SettingName, type Settings } from "@/contracts/settings.ts";
 import { UNSURE, useSender, type Answer } from "@/lib/calls.ts";
 import { reread } from "@/lib/reread.ts";
+import { useSteadyState } from "@/lib/steady-state.ts";
 
 type Frame = OutputOf<typeof contract>;
 type Change = (settings: Partial<Settings>) => Promise<Answer<typeof saving>>;
@@ -26,7 +27,7 @@ export function FrameProvider({ frame, save, children }: { frame: Frame; save: (
   const router = useRouter();
   const path = usePathname();
   const [seen, setSeen] = useState(frame);
-  const [patches, setPatches] = useState<{ n: number; settings: Partial<Settings>; saved: boolean; missed?: boolean }[]>([]);
+  const [patches, setPatches] = useSteadyState<{ n: number; settings: Partial<Settings>; saved: boolean; missed?: boolean }[]>([]);
   if (seen !== frame) {
     setSeen(frame);
     // A frame that was read before a save can arrive after it. One without what was saved leaves it on top, and the page is read once more.

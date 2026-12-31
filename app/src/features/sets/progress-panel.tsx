@@ -92,7 +92,7 @@ const Bones = ({ rows }: { rows: number }) => Array.from({ length: rows }, (_, i
 export function ProgressBones() {
   const t = useT("sets.progress");
   return (
-    <Frame action={<Bone className="h-5 w-12 shrink-0 rounded-full" />}>
+    <Frame action={<Bone className="h-5 w-15 shrink-0 rounded-full" />}>
       <ul className={LIST}><Bones rows={9} /></ul>
       <p aria-hidden className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-5 w-full lg:hidden")}><WordBone chars={t("all", { n: "10" }).length} /></p>
     </Frame>

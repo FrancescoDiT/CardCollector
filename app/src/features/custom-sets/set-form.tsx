@@ -61,6 +61,7 @@ export function SetForm({ ref, first, customSetId, name: suggested, doors, onCre
   const [leaving, setLeaving] = useState<z.output<typeof cardsDoNotFit> | null>(null);
   const [asking, setAsking] = useState(false);
   const [said, say] = useState("");
+  const [coming, setComing] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const chosen = useKeptFocus<HTMLElement>(); // the button "Undo" goes away with the last change
 
@@ -118,7 +119,7 @@ export function SetForm({ ref, first, customSetId, name: suggested, doors, onCre
     const answer = customSetId ? await update({ customSetId, ...values, leaving: agreed }) : await create(values);
     if (!answer.ok) {
       if (answer.error.code === "nameTaken") setTab("cards");
-      // With the set its page goes away too, and this window with it: the message stays.
+      // With the set its page goes away too, and this window with it: the message stays. Over a collection the window stays, and can save when the set is back.
       if (answer.error.code === "notFound" && customSetId) return void toast.error(t("window.gone", { name: first.name }));
       if (answer.error.code !== "cardsDoNotFit") return answer;
       setLeaving(answer.error.details);
@@ -167,7 +168,7 @@ export function SetForm({ ref, first, customSetId, name: suggested, doors, onCre
         )}
         <div className="min-h-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[minmax(0,1fr)] md:border-t lg:grid-cols-[minmax(0,1fr)_21rem]">
           <section aria-label={t("window.searchPart")} className={cn("flex h-full min-h-0 flex-col px-4 md:pt-4", !wide && tab !== "search" && "hidden")}>
-            <CardSearch input={search} chosen={cards} onToggle={toggle} onAdd={put} onRemove={remove} />
+            <CardSearch input={search} chosen={cards} onToggle={toggle} onAdd={put} onRemove={remove} onWait={setComing} />
           </section>
           <section
             ref={chosen}
@@ -190,7 +191,6 @@ export function SetForm({ ref, first, customSetId, name: suggested, doors, onCre
             </div>
             <div className={cn("px-4 pb-4", wide && "min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]")}>
               {first.leftOut > 0 && <p className="pb-3 text-xs">{t("window.leftOut", { n: first.leftOut })}</p>}
-              {cards.length === MAX_CARDS && <p className="pb-3 text-xs">{full}</p>}
               {cards.length > 1 && <p className="pb-3 text-xs text-muted-foreground">{t(touch ? "chosen.hold" : "chosen.drag")}</p>}
               {cards.length === 0 && (
                 <Empty className={cn("border", noCards && "border-destructive")}>
@@ -207,10 +207,12 @@ export function SetForm({ ref, first, customSetId, name: suggested, doors, onCre
           </section>
         </div>
         <div className="flex shrink-0 flex-col gap-3 border-t bg-muted/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-xl">
+          {cards.length === MAX_CARDS && <p className="text-xs">{full}</p>}
           <Refused />
           <div className="flex justify-end gap-2 max-sm:*:flex-1">
             <DialogClose render={<Button variant="outline" />}>{action("cancel")}</DialogClose>
-            <SendButton>{customSetId ? action("save") : t("window.create")}</SendButton>
+            {/* What is saved has every card that was asked for. */}
+            <SendButton off={coming}>{customSetId ? action("save") : t("window.create")}</SendButton>
           </div>
         </div>
         <p role="status" className="sr-only">{said}</p>

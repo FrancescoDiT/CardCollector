@@ -102,7 +102,7 @@ const Pictures = ({ children }: { children: readonly ReactNode[] }) => (
 export function CustomSetsBones() {
   const t = useT("customSets");
   return (
-    <Panel title={t("title")} description={t("hint")} action={<Bone className="h-7 w-44 max-w-full" />} bodyClassName="@container">
+    <Panel title={t("title")} description={t("hint")} action={<Bone className="h-7 w-32" />} bodyClassName="@container">
       <ul aria-hidden className={TILES}>
         {[0, 1].map((i) => (
           <li key={i} className={TILE}>

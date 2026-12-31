@@ -193,12 +193,12 @@ test("one download at a time: the second one says to wait, and the first one is 
     kinds AS (INSERT INTO portfolio.holding (user_id, variant_id, lang_code, condition_code)
               SELECT user_id, variant_id, lang, condition FROM person, catalog.printing_variant, unnest('{it,en,de,fr,es}'::text[]) lang, unnest('{MT,NM,EX,GD,LP,PL,PO}'::text[]) condition
               ON CONFLICT DO NOTHING RETURNING holding_id)
-    INSERT INTO portfolio.movement (holding_id, delta, kind, note) SELECT holding_id, 1, 'pack', repeat('a long note ', 40) FROM kinds`);
+    INSERT INTO portfolio.movement (holding_id, delta, kind, note) SELECT holding_id, 1, 'pack', (SELECT string_agg(md5(random()::text), ' ') FROM generate_series(1, 25) WHERE holding_id > 0) FROM kinds`); // notes that do not get shorter on the way
   await signedIn(page.context(), app, "mario");
   await page.goto("/settings");
   await expect(page.getByText(/\d+ kinds of copy/)).toBeVisible();
   const line = await page.context().newCDPSession(page);
-  await line.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: 400_000, uploadThroughput: 400_000 });
+  await line.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: 50_000, uploadThroughput: 400_000 });
   const saved = page.waitForEvent("download", { timeout: 60_000 });
   await page.getByRole("button", { name: "Download JSON" }).click();
   await expect(page.getByRole("button", { name: "Download JSON" })).toHaveAttribute("aria-disabled", "true");

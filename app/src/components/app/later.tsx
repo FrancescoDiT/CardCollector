@@ -70,12 +70,12 @@ export class Fails extends Component<{ of?: unknown; failed: (error: Error) => R
 
 /**
  * The placeholder of a block until its first content is there. It takes its space at once, and is seen only when the wait is long (globals.css). A screen
- * reader hears "loading" once for each block. `Later` has it already. A live block puts it around its own: `{data ? … : <Waiting><RowBones /></Waiting>}`.
+ * reader hears "loading" once for each block. Without shapes it leaves no gap between its neighbours. `Later` has it already. A live block puts it around its own: `{data ? … : <Waiting><RowBones /></Waiting>}`.
  */
 export function Waiting({ children }: { children: ReactNode }) {
   const t = useT("common");
   return (
-    <div aria-busy className="waiting">
+    <div aria-busy className={cn("waiting", !children && "absolute")}>
       <span role="status" className="sr-only">{t("loading")}</span>
       {children}
     </div>

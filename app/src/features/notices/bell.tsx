@@ -22,6 +22,7 @@ export function Bell() {
   const server = useLive(problems, administrator ? {} : null);
   const path = usePathname();
   const [openAt, setOpenAt] = useState<string | null>(null); // the page where it was opened. On another one, from the search of everything, it is closed
+  if (openAt !== null && openAt !== path) setOpenAt(null); // for good: Back does not open it again
   const ask = () => { number.again(); server.again(); };
   useCounting(ask);
   const n = number.data?.unread ?? 0;

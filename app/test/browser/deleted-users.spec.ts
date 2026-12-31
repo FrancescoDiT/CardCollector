@@ -170,6 +170,22 @@ test("the erasure asks for the password every time, and a window that was still 
   }
 });
 
+test("a page of a long list that comes too late says what happened, and the chosen game stays", async ({ page, app }) => {
+  await app.sql(`
+    INSERT INTO portfolio.holding (user_id, variant_id, lang_code, condition_code)
+    SELECT user_id, variant_id, 'de', condition FROM portfolio.app_user, catalog.printing_variant, unnest('{MT,NM,EX}'::text[]) condition WHERE username = 'gone' LIMIT 80`);
+  await app.sql("INSERT INTO portfolio.movement (holding_id, delta, kind, occurred_on) SELECT holding_id, 1, 'pack', current_date - 400 FROM portfolio.holding WHERE lang_code = 'de'");
+  await openGone(page, app);
+  await page.getByRole("radio", { name: "Magic" }).click();
+  await expect(page).toHaveURL(/game=magic/);
+  await expect(page.locator("tbody tr")).toHaveCount(60);
+  await app.sql("UPDATE portfolio.app_user SET deleted_at = NULL WHERE username = 'gone'");
+  await page.locator("tbody tr").last().scrollIntoViewIfNeeded();
+  await expect(page.getByText(GONE)).toBeVisible();
+  await expect(page).toHaveURL("/deleted-users?game=magic");
+  await expect(page.getByText("No account is closed")).toBeVisible();
+});
+
 test("for everybody else, and for an account that is open, the panel is a page that does not exist", async ({ page, app }) => {
   await signedIn(page.context(), app, "anna");
   await page.goto("/nowhere");

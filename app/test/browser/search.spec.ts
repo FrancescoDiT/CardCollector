@@ -89,6 +89,46 @@ test("an open menu gives way to it, and the list of the bell does not follow to 
   await page.keyboard.press("Enter");
   await expect(title(page, "History")).toBeVisible();
   await expect(bell).toBeHidden();
+  await page.goBack();
+  await expect(title(page, "Wishlist")).toBeVisible();
+  await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
+  await expect(bell).toBeHidden();
+});
+
+test("Back closes it, so it does not stay over another page", async ({ page, app }) => {
+  await open(page, app, "/history");
+  await page.getByRole("link", { name: "Wishlist" }).first().click();
+  await expect(title(page, "Wishlist")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(field(page)).toBeFocused();
+  await page.goBack();
+  await expect(title(page, "History")).toBeVisible();
+  await expect(panel(page)).toBeHidden();
+});
+
+test("while it goes away it opens nothing more: not with the second press of two, nor with an Enter that Escape has cancelled", async ({ page, app }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // without the motion it is gone at once
+  await open(page, app);
+  await page.keyboard.press("Control+k");
+  await results(page, "Actions").filter({ hasText: "Hide the values" }).dblclick();
+  await expect(panel(page)).toBeHidden();
+  const hidden = () => app.sql("SELECT ui_settings -> 'hideValues' AS hidden FROM portfolio.app_user WHERE username = 'mario'");
+  await expect.poll(hidden).toEqual([{ hidden: true }]);
+  await page.waitForLoadState("networkidle");
+  expect(await hidden()).toEqual([{ hidden: true }]);
+
+  const escaped = Promise.withResolvers<void>();
+  await page.route(/catalogue\.everything/, async (route) => { await escaped.promise; await route.continue().catch(() => undefined); });
+  await page.keyboard.press("Control+k");
+  await field(page).fill("sephiroth");
+  const asked = page.waitForRequest(/catalogue\.everything/);
+  await page.keyboard.press("Enter");
+  await asked;
+  await page.keyboard.press("Escape");
+  escaped.resolve();
+  await expect(panel(page)).toBeHidden();
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL("/");
 });
 
 // ---------- what it finds ----------
@@ -108,6 +148,14 @@ test("owned cards come before the others, and the exact code before everything",
   await expect(marked(page)).toContainText("4 copies");
   await page.keyboard.press("Enter");
   await expect(title(page, "Dark Magician")).toBeVisible();
+});
+
+test("two cells copied from a spreadsheet are words like the others", async ({ page, app }) => {
+  await open(page, app);
+  await page.keyboard.press("Control+k");
+  await field(page).fill("LOB-005\tDark Magician");
+  await expect(results(page, "Your cards")).toHaveCount(1);
+  await expect(marked(page)).toContainText("Dark Magician");
 });
 
 test("sets, custom sets, collections and saved filters are found by their name, and nothing at all is said", async ({ page, app }) => {

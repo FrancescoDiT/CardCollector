@@ -3,18 +3,29 @@ import { startFor } from "@/components/binder/pockets.ts";
 import type { CardListAddress } from "@/contracts/cards.ts";
 import { binder, list, savedFilters } from "@/server/cards/cards.ts";
 import { pageData } from "@/server/next.ts";
-import { Cards } from "./cards.tsx";
-import type { View } from "./screen.ts";
+import { Cards, type First } from "./cards.tsx";
+import { SavedFilters } from "./saved-filters.tsx";
+import type { Totals, View } from "./screen.ts";
 
-/** The cards of one view, and the saved filters above them. The browser reads the other pages, and the same ones again when a choice changes. */
-export async function FirstCards({ address: { filters, game, sort, direction, page }, view }: { address: CardListAddress; view: View }) {
+/** The first cards of one view, for the block with the cards and for the title. The browser reads the other pages, and the same ones again when a choice changes. */
+export async function firstAnswer({ filters, game, sort, direction, page }: CardListAddress, view: View): Promise<First> {
   const question = { filters, game, sort, direction };
-  const [first, saved] = await Promise.all([
-    view === "binder" ? firstPockets({ ...question, from: startFor(page), pages: 8 }) : firstRows({ ...question, page: 1 }),
-    pageData((viewer) => savedFilters(viewer, { game })),
-  ]);
-  return <Cards first={first} saved={{ input: { game }, data: saved }} />;
+  if (view === "binder") {
+    const input = { ...question, from: startFor(page), pages: 8 };
+    return { pockets: { input, data: await pageData((viewer) => binder(viewer, input)) }, rows: undefined };
+  }
+  const input = { ...question, page: 1 };
+  return { rows: { input, data: await pageData((viewer) => list(viewer, input)) }, pockets: undefined };
 }
 
-const firstRows = async (input: Parameters<typeof list>[1]) => ({ rows: { input, data: await pageData((viewer) => list(viewer, input)) }, pockets: undefined });
-const firstPockets = async (input: Parameters<typeof binder>[1]) => ({ pockets: { input, data: await pageData((viewer) => binder(viewer, input)) }, rows: undefined });
+export const FirstCards = async (first: Promise<First>) => <Cards first={await first} />;
+
+export async function firstTotals(first: Promise<First>): Promise<Totals> {
+  const { rows, pockets } = await first;
+  const { filters, gone, names, summary, empty } = (rows ?? pockets).data;
+  return { filters, gone, names, summary, empty };
+}
+
+export async function FirstSaved({ game }: CardListAddress) {
+  return <SavedFilters drawn={{ input: { game }, data: await pageData((viewer) => savedFilters(viewer, { game })) }} />;
+}

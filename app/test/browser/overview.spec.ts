@@ -23,6 +23,22 @@ test("the value of today is the one of the card list and the last point of the c
   expect(`€${Math.round(Number(today.replace(/[€,]/g, ""))).toLocaleString("en")}`).toBe(list);
 });
 
+test("the overview, the list, the analytics and the collections say the same totals", async ({ page, app }) => {
+  const main = page.getByRole("main");
+  for (const address of ["/", "/cards", "/analytics"]) {
+    await open(page, app, address);
+    await expect(main.getByText("19 copies, 10 different cards", { exact: true }).first(), address).toBeVisible();
+    await expect(main.getByText("€2,106.00", { exact: true }).first(), address).toBeAttached(); // the whole amount, for a screen reader
+  }
+  await open(page, app, "/collections");
+  const fact = async (name: string) => Number((await main.locator("div", { has: page.locator("dt").getByText(name, { exact: true }) }).last().locator("dd").first().innerText()).match(/\d+/)![0]);
+  expect(await fact("Copies owned")).toBe(19);
+  expect((await fact("In collections")) + (await fact("Free"))).toBe(19);
+  const covers = (await main.getByRole("link").allInnerTexts()).map((text) => text.match(/(\d+) cop(?:y|ies)\s+(?:€([\d,]+))?/)).filter((found) => found !== null);
+  expect(covers.reduce((sum, [, copies]) => sum + Number(copies), 0)).toBe(await fact("In collections"));
+  await expect(main.getByText(`€${covers.reduce((sum, [, , value]) => sum + Number(value?.replace(",", "") ?? 0), 0)}`, { exact: true })).toBeVisible();
+});
+
 test("the chosen period is in the address, for a reload and for Back", async ({ page, app }) => {
   await open(page, app);
   const added = panel(page, "Total value").locator("div", { has: page.locator("dt", { hasText: "Copies added" }) }).last();

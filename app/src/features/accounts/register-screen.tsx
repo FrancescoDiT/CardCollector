@@ -71,7 +71,7 @@ export function RegisterBones() {
   return (
     <div className="flex flex-col gap-5">
       <DoorTitle title={t("title")} text={t("text")} />
-      <Bone className="h-60" />
+      <Bone className="h-71" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { Bone } from "@/components/app/bones.tsx";
+import { Bone, WordBone } from "@/components/app/bones.tsx";
 import { Failed } from "@/components/app/later.tsx";
 import { GAME_COLOR } from "@/components/app/marks.tsx";
 import { Panel } from "@/components/app/panel.tsx";
@@ -14,6 +14,8 @@ import { cardsIn } from "./choices.ts";
 import { CompletionStats, CompletionStatsBones, type Counted } from "./completion.tsx";
 import { useAsAnswered, useLiveBlock } from "./live-block.ts";
 import type { SetFacts } from "./set-head.tsx";
+
+const NOTES = "mt-5 flex flex-col gap-1 border-t pt-4 text-xs text-muted-foreground";
 
 /** A place is a number of the set. In Yu-Gi-Oh! it is a card, because an old one has several codes in the same set. */
 export const placeOf = (game: SetFacts["game"]): Counted => (game === "yugioh" ? "card" : "number");
@@ -48,10 +50,16 @@ export function CompletionPanel({ set: { setId, game, codes }, drawn }: { set: P
       {error && <Failed code={error.code} again={again} />}
       <div data-old={old || undefined} className="later">
         <CompletionStats progress={progress} value={value} cost={cost} counted={byPlace ? place : "version"} color={GAME_COLOR[game]} />
-        {notes.length > 0 && <div className="mt-5 flex flex-col gap-1 border-t pt-4 text-xs text-muted-foreground">{notes.map((note, i) => <p key={i}>{note}</p>)}</div>}
+        {notes.length > 0 && <div className={NOTES}>{notes.map((note, i) => <p key={i}>{note}</p>)}</div>}
       </div>
     </Panel>
   );
 }
 
-export const CompletionBones = () => <Panel title={useT("sets.completion")("title")} action={<Bone className="h-8 w-52" />}><CompletionStatsBones /></Panel>;
+/** `notes` is how many lines the set is known to have below its numbers. */
+export const CompletionBones = ({ notes = 0 }: { notes?: number }) => (
+  <Panel title={useT("sets.completion")("title")} action={<Bone className="h-8 w-52" />}>
+    <CompletionStatsBones />
+    {notes > 0 && <div aria-hidden className={NOTES}>{Array.from({ length: notes }, (_, i) => <p key={i}><WordBone chars={60} /></p>)}</div>}
+  </Panel>
+);

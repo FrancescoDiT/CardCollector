@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { InputOf, OutputOf, Reading } from "@/contracts/core.ts";
 import { PAGE_SIZE } from "@/contracts/values.ts";
@@ -16,6 +16,8 @@ type List<Op extends Reading> = {
   bones: ReactNode;
   /** What a row is, for the sentence of a page that did not come. A table gives a row with one cell. */
   Row?: "li" | "div" | ComponentType<{ children: ReactNode }>;
+  /** For a list of something that can go away meanwhile: a page answers that it is not there any more. */
+  onGone?: () => void;
   children: (answer: OutputOf<Op>) => ReactNode;
 };
 
@@ -27,9 +29,12 @@ export function NextPages<Op extends Reading>({ open, ...list }: List<Op> & { op
   return Array.from({ length: open - 1 }, (_, i) => <OnePage key={i} {...list} page={i + 2} />);
 }
 
-function OnePage<Op extends Reading>({ contract, input, page, bones, Row = "li", children }: List<Op> & { page: number }) {
+function OnePage<Op extends Reading>({ contract, input, page, bones, Row = "li", onGone, children }: List<Op> & { page: number }) {
   const live = useLive(contract, { ...(input as object), page } as InputOf<Op>);
-  if (live.error && !live.data) return <Row className="col-span-full"><Failed code={live.error.code} again={live.again} /></Row>;
+  const gone = onGone !== undefined && live.error?.code === "notFound";
+  const leave = useEffectEvent(() => onGone?.());
+  useEffect(() => { if (gone) leave(); }, [gone]);
+  if (live.error && !live.data && !gone) return <Row className="col-span-full"><Failed code={live.error.code} again={live.again} /></Row>;
   return live.data ? <Around value={live}>{children(live.data)}</Around> : bones;
 }
 

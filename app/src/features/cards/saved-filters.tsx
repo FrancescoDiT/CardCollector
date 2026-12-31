@@ -1,6 +1,8 @@
 "use client";
 import { BookmarkCheckIcon, BookmarkIcon, BookmarkPlusIcon, EllipsisIcon, PencilIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Bone } from "@/components/app/bones.tsx";
+import { Later } from "@/components/app/later.tsx";
 import { sayRefused } from "@/components/app/messages.ts";
 import { sayWithUndo } from "@/components/app/undo.tsx";
 import { Button } from "@/components/ui/button";
@@ -20,12 +22,28 @@ import { useScreen, type Saved } from "./screen.ts";
 
 export type SavedFilter = OutputOf<typeof savedFilters>["savedFilters"][number];
 
-/** One button for each saved filter, and the one that saves the filters in use. `drawn` is what the server has read, null before it. */
-export function SavedFilters({ drawn }: { drawn: Saved | null }) {
+// On a phone the row scrolls to the side, up to the edges of the screen. It is positioned, or the hidden texts inside would make the page wider.
+const ROW = "relative flex items-center gap-1.5 outline-none max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap";
+
+/** The block of the row below. The names keep its place until the cards of each filter are counted. */
+export function SavedBlock({ names, block }: { names: readonly string[]; block: Promise<ReactNode> }) {
+  const using = activeFilters(useScreen().list.filters).length > 0;
+  const shapes = names.length === 0 && using ? [""] : names; // the button that saves the filters in use
+  return (
+    <Later
+      block={block}
+      fallback={<div className={ROW}>{shapes.map((name, i) => <Bone key={i} className="h-7 shrink-0" style={{ width: `calc(min(13rem, ${name.length}ch) + 6rem)` }} />)}</div>}
+      className={cn("empty:hidden", shapes.length === 0 && "has-[>.waiting]:hidden")}
+    />
+  );
+}
+
+/** One button for each saved filter, and the one that saves the filters in use. */
+export function SavedFilters({ drawn }: { drawn: Saved }) {
   const t = useT("cards.saved");
   const { list: { game, filters: typed } } = useScreen();
   const sentence = useSentence();
-  const { data } = useLive(savedFilters, drawn && { game }, drawn ?? undefined);
+  const { data } = useLive(savedFilters, { game }, drawn);
   // The window keeps its words while it closes.
   const [naming, setNaming] = useState<{ open: boolean; saved: SavedFilter | null }>({ open: false, saved: null });
   const row = useRef<HTMLDivElement>(null);
@@ -36,8 +54,7 @@ export function SavedFilters({ drawn }: { drawn: Saved | null }) {
   const known = saved.some((one) => sameFilters(one.filters, filters));
   const full = saved.length >= MAX_SAVED ? sentence({ code: "tooManySaved", details: {} }) : undefined;
   return (
-    // On a phone the row scrolls to the side, up to the edges of the screen. It is positioned, or the hidden texts inside would make the page wider.
-    <div ref={row} tabIndex={-1} className="relative flex items-center gap-1.5 outline-none max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap">
+    <div ref={row} tabIndex={-1} className={ROW}>
       {saved.length > 0 && (
         <ul aria-label={t("title")} className="contents">
           {saved.map((one) => <OneFilter key={one.savedFilterId} saved={one} filters={filters} using={using} onRename={() => setNaming({ open: true, saved: one })} gone={() => row.current?.focus()} />)}

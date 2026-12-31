@@ -22,14 +22,14 @@ export function NoCards({ answer: { empty, filters }, done }: { answer: Totals; 
   if (!empty) return null;
   if (empty.why === "noCards") {
     return (
-      <Notice icon={<PackageOpenIcon />} title={t("empty.title")} text={t("empty.text")}>
+      <Notice nothing icon={<PackageOpenIcon />} title={t("empty.title")} text={t("empty.text")}>
         <AppLink href="/cards/add" className={buttonVariants()}><PlusIcon />{words("action.add")}</AppLink>
       </Notice>
     );
   }
   if (empty.why === "noCardsInGame") {
     return (
-      <Notice icon={game ? <GameMark game={game} /> : <PackageOpenIcon />} title={t("noneOfGame.title", { game: words(`game.${game ?? "all"}`) })} text={t("noneOfGame.text")}>
+      <Notice nothing icon={game ? <GameMark game={game} /> : <PackageOpenIcon />} title={t("noneOfGame.title", { game: words(`game.${game ?? "all"}`) })} text={t("noneOfGame.text")}>
         <AllGames done={done} main />
       </Notice>
     );
@@ -80,9 +80,10 @@ function AllGames({ n, main = false, done }: { n?: number; main?: boolean; done:
   return <Button variant={main ? "default" : "outline"} onClick={press}>{words("showAll")}{n !== undefined && <span className="text-muted-foreground">{t("gives", { n })}</span>}</Button>;
 }
 
-function Notice({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
+/** With `nothing` there is not one card to filter, and the page takes its filters away. */
+function Notice({ nothing, icon, title, text, children }: { nothing?: boolean; icon: ReactNode; title: string; text: string; children: ReactNode }) {
   return (
-    <Empty className="min-h-[45vh]">
+    <Empty data-nothing={nothing} className="min-h-[45vh]">
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>

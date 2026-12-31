@@ -5,10 +5,18 @@ import { filtersFrom } from "@/contracts/cards.ts";
 import type * as contracts from "@/contracts/cards.ts";
 import { inScope, type Scope } from "../catalogue/find.ts";
 import { db, sql } from "../db.ts";
-import type { Looks } from "../session.ts";
+import { viewerNow, type Looks } from "../session.ts";
 import type { Subject } from "../subject.ts";
 import { owned, parts, passing } from "./passing.ts";
 import { stillThere } from "./still-there.ts";
+
+/** Only their names, quick enough to be in the first piece of the page. They keep the place of the filters, or the cards below would move when these arrive. */
+export async function savedNames(): Promise<string[]> {
+  const viewer = await viewerNow();
+  if (!viewer) return []; // the blocks of the page go to the login
+  const { rows } = await sql<{ name: string }>`SELECT name FROM portfolio.saved_filter WHERE user_id = ${viewer.userId} ORDER BY created_at, saved_filter_id`.execute(db);
+  return rows.map(({ name }) => name);
+}
 
 /** In the order they were made. The cards of the person are read once for all the filters. */
 export async function savedFilters(subject: Subject, viewer: Looks, game: Scope): Promise<z.input<typeof contracts.savedFilters.output>> {

@@ -2,7 +2,7 @@
 // The search of the window: a result goes in the set or out of it, and the words stay as they are.
 import { Command as CommandPrimitive } from "cmdk";
 import { CheckIcon, PlusIcon, SearchIcon } from "lucide-react";
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { Failed, Waiting } from "@/components/app/later.tsx";
 import { sayRefused } from "@/components/app/messages.ts";
 import { codeExample, FoundBones, FoundRow, type Found } from "@/components/cards/card-search.tsx";
@@ -20,12 +20,14 @@ import { useTyped } from "@/lib/typed.ts";
 import { cn } from "@/lib/utils.ts";
 import type { Card } from "./card-list.ts";
 
-export function CardSearch({ input, chosen, onToggle, onAdd, onRemove }: {
+export function CardSearch({ input, chosen, onToggle, onAdd, onRemove, onWait }: {
   input: RefObject<HTMLInputElement | null>;
   chosen: readonly Card[];
   onToggle: (card: Card) => void;
   onAdd: (cards: readonly Card[]) => void;
   onRemove: (printingIds: readonly string[]) => void;
+  /** Cards that were asked for are on their way to the set. */
+  onWait: (waits: boolean) => void;
 }) {
   const t = useT("customSets.search");
   const words = useT("cardSearch");
@@ -56,11 +58,13 @@ export function CardSearch({ input, chosen, onToggle, onAdd, onRemove }: {
   const wait = old || field.waiting || undefined;
 
   const [addAll, adding] = useOnce(async () => {
+    ready(); // now, because the next word can be written before the cards are here
     const answer = await read(cardsContract, { printingIds: rest });
     if (answer?.ok) onAdd(answer.data.cards);
     else if (answer) sayRefused(answer.error);
-    ready();
   });
+  const waits = adding || field.waiting;
+  useEffect(() => onWait(waits), [onWait, waits]);
 
   // Other results are read from the first one.
   const results = useRef<HTMLDivElement>(null);

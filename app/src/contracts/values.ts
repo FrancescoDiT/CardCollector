@@ -117,8 +117,8 @@ const noControlsButLines = /^[^\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f]*$/;
 export const line = (max: number) => z.string().trim().min(1).max(max).regex(noControls);
 /** Some lines, that can be empty. */
 export const paragraph = (max: number) => z.string().trim().max(max).regex(noControlsButLines);
-/** What is typed in a search field. */
-export const SearchText = z.string().trim().max(100).regex(noControls);
+/** What is typed in a search field. Two cells copied from a spreadsheet have a tab between them, and here it is a space. */
+export const SearchText = z.string().overwrite((text) => text.replace(/[\u0000-\u001f\u007f]/g, " ")).trim().max(100);
 
 /** The longest name, as in the forms of the mock. A number added by an undo, "Dragons (2)", has to fit too. */
 export const NAME_LENGTH = 40;

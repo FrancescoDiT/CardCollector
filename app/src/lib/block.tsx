@@ -5,6 +5,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState } from "re
 import type { InputOf, Writing } from "@/contracts/core.ts";
 import { sender, UNSURE, type Action, type Answer } from "./calls.ts";
 import { reread } from "./reread.ts";
+import { useSteadyState } from "./steady-state.ts";
 
 /** The block that shows the data of a control. The answer of `useLive` is one, and `Later` gives one to what it shows. `asked` is another one each time that the block is asked for again. */
 export type Block = { asked: unknown; old: boolean; error?: unknown };
@@ -60,7 +61,7 @@ export function useOnce<Input extends unknown[], Output extends { ok: boolean } 
  * The last copy is `value + by === 0`, so the screen sends "all of them".
  */
 export function useCounter(count: number, block: Block) {
-  const [ahead, setAhead] = useState<{ from: number; by: number; open: number; seen: unknown } | null>(null);
+  const [ahead, setAhead] = useSteadyState<{ from: number; by: number; open: number; seen: unknown } | null>(null);
   const senders = useRef(new Map<unknown, unknown>());
   const now = useRef(block.asked);
   const router = useRouter();

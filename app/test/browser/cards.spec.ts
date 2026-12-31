@@ -472,7 +472,7 @@ const signInEmpty = async (context: BrowserContext, app: App) => {
 
 test("no cards, no cards of a game and no result say different things, each with its way out", async ({ page, context, app }) => {
   await signInEmpty(context, app);
-  await goTo(page, "/cards");
+  await page.goto("/cards");
   await expect(page.getByText("You have no cards yet")).toBeVisible();
   await expect(search(page)).toBeHidden();
   await accessible(page);

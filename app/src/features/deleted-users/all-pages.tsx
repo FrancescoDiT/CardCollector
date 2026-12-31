@@ -32,7 +32,7 @@ export function AllPages<Op extends Paged>({ contract, input, waiting, none, fra
       {total === 0 ? none : frame(
         <>
           {rows.children(data)}
-          <NextPages<Op> contract={contract} input={input} open={pages} {...rows} />
+          <NextPages<Op> contract={contract} input={input} open={pages} onGone={gone} {...rows} />
         </>,
       )}
       <MorePages total={total} open={pages} onMore={() => setOpen({ asks, pages: pages + 1 })} byItself />

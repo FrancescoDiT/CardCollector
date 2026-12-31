@@ -135,7 +135,7 @@ function Never() {
   const t = useT("history.empty");
   const add = useT("copies")("title");
   return (
-    <Empty className="min-h-[50vh]">
+    <Empty data-nothing className="min-h-[50vh]">
       <EmptyHeader>
         <EmptyMedia variant="icon"><HistoryIcon /></EmptyMedia>
         <EmptyTitle>{t("title")}</EmptyTitle>

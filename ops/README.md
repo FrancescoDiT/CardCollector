@@ -1,6 +1,8 @@
 # The server
 
-What to type on the server. Everything runs with Docker Compose: PostgreSQL, the app, the daily jobs, the price files and the nightly backup. Only the port of the app is open, 3100.
+What to type on the server. Everything runs with Docker Compose: PostgreSQL, the app, the daily jobs, the price files and the nightly backup. Only the port of the app is open, 3100. The hours are those of Italy, `TZ` in `compose.yaml`.
+
+The image is for Intel and AMD processors (amd64). The first import of Magic needs about 1 GB of free memory.
 
 ## The first start
 

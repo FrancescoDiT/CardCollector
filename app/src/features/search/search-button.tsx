@@ -42,8 +42,13 @@ export function SearchButton() {
   });
   useEffect(() => {
     const listen = (event: KeyboardEvent) => onKey(event);
+    const goneBack = () => setOpen(false); // it would stay over another page
     addEventListener("keydown", listen);
-    return () => removeEventListener("keydown", listen);
+    addEventListener("popstate", goneBack);
+    return () => {
+      removeEventListener("keydown", listen);
+      removeEventListener("popstate", goneBack);
+    };
   }, []);
 
   return (
@@ -74,7 +79,7 @@ export function SearchButton() {
           initialFocus={() => (pressedWithFinger() ? panel.current : field.current)}
           className="top-4 translate-y-0 overflow-hidden p-0 sm:top-[12vh] sm:max-w-xl"
         >
-          <SearchPanel field={field} close={() => setOpen(false)} />
+          <SearchPanel field={field} shown={open} close={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
     </>

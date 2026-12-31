@@ -32,7 +32,8 @@ export function CustomSetWindow({ open, onOpenChange, ...opened }: Opened & { op
   const form = useRef<Handle>(null);
   const [asking, setAsking] = useState(false);
   const isNew = opened.from.kind !== "customSet";
-  const close = () => onOpenChange(false);
+  // A save that was already on its way can close the window while the question is open.
+  const close = () => { setAsking(false); onOpenChange(false); };
   return (
     <Window
       open={open}

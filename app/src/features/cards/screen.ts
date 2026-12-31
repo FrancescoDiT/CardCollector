@@ -36,7 +36,6 @@ type Screen = Omit<CardList, "forget"> & {
   totals: Totals | null;
   /** Every answer is told here, with the question that it answers. */
   tell: (answer: Totals, question: Question) => void;
-  tellSaved: (saved: Saved) => void;
   selection: Selection;
   /** The button that starts and ends the selection. */
   selectButton: RefObject<HTMLButtonElement | null>;

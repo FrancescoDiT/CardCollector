@@ -30,6 +30,8 @@ type Screen = ReturnType<typeof useView> & {
   /** The panel with the free copies. */
   adding: boolean;
   setAdding: (open: boolean) => void;
+  /** Opens the window of a custom set. It is of the whole page, so it stays with its changes also when the collection does not complete that set any more. */
+  editSet: (customSetId: string) => void;
   /** Opens the page where the first of these copies is, and gives it the focus. The binder and the table say how. */
   showRef: RefObject<((holdingIds: string[]) => Promise<void>) | null>;
   /** With one game chosen the pockets of the other games are grey, and stay so while the cards change. After a change that gives every card another pocket it is decided again: `decideAgain`. */

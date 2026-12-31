@@ -9,6 +9,7 @@ import { Page, Panel } from "@/components/app/panel.tsx";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Total } from "@/contracts/values.ts";
 import { useFormat, useT } from "@/i18n/use-t.ts";
+import { useGame, withGame } from "@/lib/game.ts";
 
 /** The copies, and under them what they are worth and how many have no price. */
 export function CopiesAndValue({ copies, value }: { copies: number; value: z.output<typeof Total> }) {
@@ -46,7 +47,8 @@ export function Nothing({ title, text, children }: { title: string; text?: strin
 export function useLeave() {
   const t = useT("deletedUsers");
   const router = useRouter();
-  const toList = () => router.replace("/deleted-users");
+  const list = withGame("/deleted-users", useGame());
+  const toList = () => router.replace(list);
   return {
     done: (message: string) => { toast.success(message); toList(); },
     /** Another window was faster. More than one part of the page can hear it. */

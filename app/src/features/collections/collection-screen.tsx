@@ -7,6 +7,7 @@ import { BackLink } from "@/components/app/back-link.tsx";
 import { Page } from "@/components/app/panel.tsx";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { CustomSetWindow } from "@/features/custom-sets/index.ts";
 import { useT } from "@/i18n/use-t.ts";
 import { Around, type Doors } from "./screen.ts";
 import { useView } from "./use-view.ts";
@@ -17,15 +18,19 @@ export function CollectionScreen({ collectionId, doors, head, children }: { coll
   const view = useView();
   const [adding, setAdding] = useState(false);
   const [decided, setDecided] = useState(0);
+  const [edited, setEdited] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const editSet = (customSetId: string) => { setEdited(customSetId); setEditing(true); };
   const showRef = useRef<((holdingIds: string[]) => Promise<void>) | null>(null);
   return (
-    <Around value={{ ...view, collectionId, doors, adding, setAdding, showRef, decided, decideAgain: () => setDecided((n) => n + 1) }}>
+    <Around value={{ ...view, collectionId, doors, adding, setAdding, editSet, showRef, decided, decideAgain: () => setDecided((n) => n + 1) }}>
       <Page>
         <BackLink href="/collections">{t("back")}</BackLink>
         {head}
         {children}
         <PricesNote />
       </Page>
+      {edited && <CustomSetWindow open={editing} onOpenChange={setEditing} from={{ kind: "customSet", customSetId: edited }} doors={doors.setDoors} />}
     </Around>
   );
 }

@@ -24,8 +24,8 @@ const PAUSE = 100;
 /** Every row with its own value, because the same page can also be among the last ones opened. */
 const valued = (groups: readonly Group[]) => groups.flatMap(({ name, rows }) => rows.map((row) => ({ row, value: `${name}/${row.key}` })));
 
-/** The field with its results. Each opening starts from an empty one. */
-export function SearchPanel({ field: input, close }: { field: RefObject<HTMLInputElement | null>; close: () => void }) {
+/** The field with its results. Each opening starts from an empty one. `shown` is false while the window goes away. */
+export function SearchPanel({ field: input, shown, close }: { field: RefObject<HTMLInputElement | null>; shown: boolean; close: () => void }) {
   const t = useT("search");
   const words = useT("common.action");
   const router = useRouter();
@@ -36,7 +36,7 @@ export function SearchPanel({ field: input, close }: { field: RefObject<HTMLInpu
   const [entered, setEntered] = useState<{ found: Found; text: string } | null>(null); // the answer to the words with which Enter was pressed
 
   const open = (row: Row | undefined) => {
-    if (!row) return;
+    if (!row || !shown) return; // closed by the first press of two, or by Escape while Enter was waiting for its answer
     close();
     row.run?.();
     if (!row.href) return;

@@ -74,4 +74,4 @@ export function ProfileFacts({ registeredAt, copies, collections }: Pick<OutputO
   return <FactList values={[dayMedium(useDayOf()(registeredAt)), integer(copies), integer(collections)]} />;
 }
 
-export const FactsBones = () => <FactList values={[<WordBone key="since" chars={11} />, <WordBone key="copies" chars={3} />, <WordBone key="collections" chars={2} />]} />;
+export const FactsBones = () => <FactList values={[<WordBone key="since" chars={9} />, <WordBone key="copies" chars={3} />, <WordBone key="collections" chars={2} />]} />;

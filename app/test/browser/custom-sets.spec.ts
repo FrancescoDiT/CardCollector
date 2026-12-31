@@ -298,6 +298,59 @@ test("a window with changes asks before it closes", async ({ page, app }) => {
   expect(await cardsOf(app, "Blue list")).toEqual(before);
 });
 
+test("a save that ends while the window asks takes the question away too", async ({ page }) => {
+  const { dialog, name, save } = await edit(page);
+  await name.fill("Blue other");
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 1500));
+    await route.continue().catch(() => undefined);
+  });
+  await save();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog", { name: "Close without saving?" })).toBeVisible();
+  await expect(message(page, "\"Blue other\" saved")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(dialog).toBeVisible(); // nothing over it
+  await expect(name).toHaveValue("Blue other");
+});
+
+test("cards on their way to the set leave the next word alone, and are saved with it", async ({ page, app }) => {
+  const { dialog, search, results, save } = await edit(page);
+  await search.fill("dragon");
+  await expect(results.first()).toBeVisible();
+  await page.route(/catalogue\.cards/, async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue().catch(() => undefined); });
+  await dialog.getByRole("button", { name: "Add all 5" }).click();
+  await page.keyboard.type("mew");
+  await save();
+  await expect(search).toHaveValue("mew");
+  await expect(message(page, "\"Blue list\" saved")).toBeVisible();
+  expect(await cardsOf(app, "Blue list")).toHaveLength(9);
+});
+
+test("the window of the set keeps its changes when the collection behind it completes nothing any more", async ({ page, app }) => {
+  const [made] = await app.sql<{ id: string }>("INSERT INTO portfolio.collection (user_id, name) SELECT user_id, 'Blue empty' FROM portfolio.app_user WHERE username = 'mario' RETURNING collection_id AS id");
+  const before = await cardsOf(app, "Blue list");
+  await page.goto(`/collections/${made!.id}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const form = page.getByRole("dialog", { name: "Edit collection" });
+  await form.getByRole("button", { name: /^Set to complete/ }).click();
+  await page.getByRole("option", { name: /Blue list/ }).click();
+  await form.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Edit the set" }).click();
+  const { dialog, search, card, order, save } = windowOf(page);
+  await expect(search).toBeFocused();
+  await card(before[1]!).focus();
+  await page.keyboard.press("Delete");
+  await undo(page, "\"Blue empty\" now completes \"Blue list\"");
+  await expect(page.locator("main").getByText("Goal: complete Blue list")).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  expect(await order()).toEqual(before.toSpliced(1, 1));
+  await save();
+  await expect(message(page, "\"Blue list\" saved")).toBeVisible();
+  expect(await cardsOf(app, "Blue list")).toEqual(before.toSpliced(1, 1));
+});
+
 test("a set that is gone is not saved, and one that comes back completes the same collection", async ({ page, context }) => {
   const { name, save } = await edit(page);
   await name.fill("Blue again");

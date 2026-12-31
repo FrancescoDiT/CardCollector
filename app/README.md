@@ -4,6 +4,8 @@ Next.js, React and PostgreSQL. This folder makes the Docker image: the pages, th
 
 ## Commands
 
+You need Node.js 24 or later, Docker, and pnpm: `corepack enable` brings the right version, or the page of pnpm says how to install it.
+
 `pnpm install` first, then `pnpm dev:sample` to see the app at work: with Docker running it starts a database of its own, fills it with 163,000 invented cards the first time (a minute or two), and opens the app on port 3100. `mario`, the administrator, and `anna` sign in with `sample password`.
 
 The app reads `DATABASE_URL` and `DATA_DIR` (the folder of prices, photos and images) from the environment, and stops with a clear message when one is missing.
@@ -17,8 +19,8 @@ The app reads `DATABASE_URL` and `DATA_DIR` (the folder of prices, photos and im
 | `pnpm typecheck`, `pnpm lint` | Types and rules of the code |
 | `pnpm test` | The tests, or only some: `pnpm test places`. They need `pnpm db:up`, see below |
 | `pnpm test:browser` | The tests in a real browser, or only some: `pnpm test:browser login`. They need `pnpm db:up` too, and once `pnpm exec playwright install chromium` |
-| `pnpm contracts` | Every contract has a valid example, and the list of the operations is up to date |
-| `pnpm run list` | Writes that list again, in `docs/backend/03-operations.md` |
+| `pnpm contracts` | Every contract has a valid example, and the list of the operations is up to date. The list is in `docs`, which is not on GitHub: without that folder the last part fails, and `node --test test/contracts/contracts.test.ts` does the rest |
+| `pnpm run list` | Writes that list again, in `docs/backend/03-operations.md`. `OPERATIONS_FILE` gives it another place |
 | `pnpm db:types` | Writes `src/server/db-types.ts` from the database of `pnpm db:up`, after a new migration. With `--verify` it only says whether they agree |
 
 ## Folders
@@ -186,7 +188,7 @@ The administrator opens a deleted account, gives it back or erases it. It is the
 Each file of `test/server` and `test/jobs` has its own copy of a database, which goes away at the end, so a test can write what it wants and more people can run them together. The database server is the one of `pnpm db:up`, or the one in `DATABASE_URL`, with its owner.
 
 - The copy has a small invented catalogue (`test/database/small.ts`) and three people with something in every table (`test/database/people.ts`): mario, the administrator, anna, and gone, whose account is deleted. A file called `<name>.large.test.ts` has 163,000 cards instead (`test/seed.sql`).
-- The large files measure how long the app takes, so they run after all the others, one at a time. `quick`, `quickAndBack` and `once` of `test/server/times.ts` do the measure and compare it with its limit, which is for a fast computer: `SLOWER=4 pnpm test` multiplies all the limits by 4, and `TIMES=1` writes a table of the measures at the end. The pipeline has both, in `.forgejo/workflows/workflow.yaml`.
+- The large files measure how long the app takes, so they run after all the others, one at a time. `quick`, `quickAndBack` and `once` of `test/server/times.ts` do the measure and compare it with its limit, which is for a fast computer: `SLOWER=4 pnpm test` multiplies all the limits by 4, and `TIMES=1` writes a table of the measures at the end. The checks before a release use both.
 - `test/server/cards.ts` finds a card by its code, `version("LOB-005", "first")`, and adds the ones that only one test needs. `help.ts` has the people and what the browser sends, `tables.ts` everything that the database has about a person, to compare it before and after.
 - A new operation needs its data in `test/server/every/<domain>.ts`. Then `every-operation.test.ts` tries what is true for all of them: the answer is as in the contract, the undo brings everything back, and nobody reaches the things of somebody else.
 
@@ -195,6 +197,7 @@ Each file of `test/server` and `test/jobs` has its own copy of a database, which
 - The app is open on plain `http://` with a number, as at home, and not on `localhost`: there a browser takes away what works only with HTTPS.
 - `app.line` stands between the browser and the server, and loses the answers of the changes when a test says so. `signedIn` signs in without the login, `app.sql` reads and changes the database, `byHand` sends what no button sends, and `accessible` runs axe.
 - `links.spec.ts` opens every page and follows every link, so a link to a page that is not there any more is found. A page that no link reaches needs its address in `VIEWS`.
+- `pages.spec.ts` opens every page in light and dark, on a computer and on a phone, with the values hidden, and with a database that answers late: there nothing may move, and no "0" may be said before it is known. A new page needs its address in `PAGES`.
 - After every test no password can be in the log of the server, in an address or in what the browser keeps.
 - The server cannot reach the sources, so the cards show the front that the app draws.
 - A test that fails leaves a picture and a trace in `test-results`, in a folder for each run, and the report says how to open them. `SLOWER` gives more time to these tests too.

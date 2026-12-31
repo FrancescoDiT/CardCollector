@@ -1,1 +1,1 @@
-export { FirstCards } from "./first-cards.tsx";
+export { firstAnswer, FirstCards, FirstSaved, firstTotals } from "./first-cards.tsx";

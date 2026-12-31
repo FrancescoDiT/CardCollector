@@ -14,8 +14,12 @@ import { ChartFollows } from "@/features/copies/index.ts";
 import { useT } from "@/i18n/use-t.ts";
 import type { Action } from "@/lib/calls.ts";
 import type { Scope } from "@/lib/game.ts";
+import { cn } from "@/lib/utils.ts";
 import type { Choices, Filters } from "./choices.ts";
 import { useChoices } from "./use-choices.ts";
+
+/** Without a movement there is nothing to filter and to count: what says it has `data-nothing`. */
+const NOT_ALONE = "[main:has([data-nothing])_&]:hidden";
 
 export type Doors = { onCancel: Action<typeof cancelMovement>; onCancelImport: Action<typeof cancelImport> };
 /** The newest answer of any page of the list. The totals in it are of the whole list. */
@@ -48,9 +52,9 @@ export function HistoryScreen({ children, ...doors }: Doors & { children: ReactN
     <Page>
       <PageHeader
         title={game ? <span className="flex items-center gap-3"><GameMark game={game} className="size-6" />{t("title")}</span> : t("title")}
-        description={!data?.neverUsed && <span role="status">{totals ? t("summary", totals) : <WordsBone text={t("summary", { rows: 100, copiesIn: 100, copiesOut: "10" })} />}</span>}
+        description={<span role="status" className={NOT_ALONE}>{totals ? t("summary", totals) : <WordsBone text={t("summary", { rows: 100, copiesIn: 100, copiesOut: "10" })} />}</span>}
       />
-      {!data?.neverUsed && <FilterBar filters={filters} onChange={change} />}
+      <FilterBar filters={filters} onChange={change} />
       <ChartFollows from={data?.waitingFrom} again={() => latest?.again()} />
       <Around value={{ ...doors, game, filters: { ...filters, search }, pages, change, latest, tell }}>{children}</Around>
       <PricesNote />
@@ -63,7 +67,7 @@ function FilterBar({ filters: { search, kind, days }, onChange }: { filters: Fil
   const kinds = useT("common.kind");
   const ranges = useT("common.range");
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={cn("flex flex-wrap items-center gap-2", NOT_ALONE)}>
       <SearchField value={search} onChange={(next) => onChange({ search: next })} label={t("search")} className="min-w-0 flex-1 basis-56 bg-card dark:bg-card" />
       <PickOne
         label={t("kind")}

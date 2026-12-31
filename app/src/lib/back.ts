@@ -120,7 +120,9 @@ export function useAddress(words: string) {
   useEffect(() => {
     const write = () => {
       stop.abort();
-      if (words !== location.search.slice(1)) history.replaceState(null, "", words ? `?${words}` : location.pathname);
+      if (words === location.search.slice(1)) return;
+      history.replaceState(null, "", words ? `?${words}` : location.pathname);
+      page = now(); // Next.js says it a moment later, and a reload before that would keep the position for the old address
     };
     const stop = new AbortController();
     const later = setTimeout(write, 1200);

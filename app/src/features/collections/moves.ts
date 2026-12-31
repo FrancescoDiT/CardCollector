@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { pocketAt as at, POCKETS, trimmed } from "@/components/binder/pockets.ts";
 import { readAfter, type Block } from "@/lib/block.tsx";
+import { useSteadyState } from "@/lib/steady-state.ts";
 
 /** A card that this window has moved: from one place of the binder to another, counted from 0. `other` is the version that was there, or null. `held` and `there` are their pockets, for an answer that has only one of the two places. */
 export type Move<Pocket> = { n: number; card: string; other: string | null; held: Pocket; there: Pocket | null; from: number; to: number };
@@ -28,7 +29,7 @@ export function laid<Pocket>(pockets: readonly (Pocket | null | undefined)[], mo
  * answer on the screen does not have it. After `hold(null)`, when the hand is empty, it stays until the next answer, because the card can go back to its page.
  */
 export function useMoves<Pocket>(read: readonly (Pocket | null | undefined)[], block: Block & { again: () => void }, versionOf: (pocket: Pocket | null | undefined) => string | null) {
-  const [{ moves, seen }, setState] = useState<{ moves: Move<Pocket>[]; seen: unknown }>({ moves: [], seen: null });
+  const [{ moves, seen }, setState] = useSteadyState<{ moves: Move<Pocket>[]; seen: unknown }>({ moves: [], seen: null });
   const [kept, setKept] = useState<{ first: number; page: (Pocket | null | undefined)[]; letGo?: { seen: unknown } } | null>(null);
   const count = useRef(0);
   const waiting = useRef(0);

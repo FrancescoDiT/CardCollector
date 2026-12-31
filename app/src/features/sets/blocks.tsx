@@ -44,9 +44,10 @@ export async function Cards({ setId, ...asked }: { setId: string } & Asked & Doo
   const set = await factsOf(setId);
   const { places, unknown } = set.progress;
   if (places === unknown) return <NotListed releasedOn={set.releasedOn} />;
+  const notes = [unknown > 0, asked.countBy === "version" || set.codes].filter(Boolean).length;
   return (
     <div className="flex flex-col gap-(--space-gap)">
-      <Later block={Completion({ set, countBy: asked.countBy })} fallback={<CompletionBones />} />
+      <Later block={Completion({ set, countBy: asked.countBy })} fallback={<CompletionBones notes={notes} />} />
       <Later block={List({ set, ...asked })} fallback={<ChecklistBones />} />
     </div>
   );
