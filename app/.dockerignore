@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*
+jobs.js
+test-results
+playwright-report
+.data

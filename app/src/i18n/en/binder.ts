@@ -1,0 +1,26 @@
+/** The open binder, the same in Cards and in the collections. */
+export const binder = {
+  region: "Binder pages",
+  page: "Page {page} of {pages}",
+  pages: "Pages {left} and {right} of {pages}",
+  previous: "Previous pages",
+  next: "Next pages",
+  keys: "Turn the pages with the arrow keys",
+  copies: "{n} copies in this pocket",
+  hidden: "The place of a {game} card",
+  add: "Add from the pool",
+  take: "Take out",
+  takeOne: "Take {name} out of the collection",
+  takeSome: "Choose how many copies of {name} to take out",
+  inside: "In {collection}",
+  missing: "{number} {name}, missing",
+  missingFree: "{number} {name}, missing here. You have a free copy: put it in",
+  missingInside: "{number} {name}, missing here. Your copy is in \"{collection}\"",
+  inHand: "\"{name}\" is in hand. The arrows choose the pocket, Enter puts it down, Esc leaves it where it was.",
+  at: {
+    card: "Page {page}, pocket {pocket}: {name}",
+    missing: "Page {page}, pocket {pocket}: {name}, missing",
+    empty: "Page {page}, pocket {pocket}: empty",
+    unread: "Page {page}, pocket {pocket}: loading",
+  },
+} as const;

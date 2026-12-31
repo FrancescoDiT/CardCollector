@@ -1,0 +1,25 @@
+export const exportFile = {
+  /** The titles of the file for a spreadsheet, in its order. The import knows them in both languages (server/imports/columns.ts). */
+  columns: {
+    game: "Game",
+    setCode: "Set code",
+    set: "Set",
+    number: "Number",
+    name: "English name",
+    nameIt: "Italian name",
+    rarity: "Rarity",
+    finish: "Finish",
+    edition: "Edition",
+    detail: "Detail",
+    language: "Language",
+    condition: "Condition",
+    quantity: "Quantity",
+    free: "Free copies",
+    price: "Price in {currency}",
+    paid: "Average paid in {currency}",
+    added: "Added on",
+    collections: "Collections",
+    place: "Place of the free copies",
+    placeNote: "Place note",
+  },
+};

@@ -1,0 +1,7 @@
+/jobs.js
+next-env.d.ts
+/test-results/
+/playwright-report/
+/.data/
+.vitest/
+/public/licences/packages.txt

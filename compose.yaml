@@ -1,0 +1,162 @@
+name: cardcollector
+
+services:
+  db:
+    image: postgres:18.7
+    command: ["postgres", "-c", "log_error_verbosity=terse"]   # a refused row stays out of the log
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    environment:
+      POSTGRES_USER: cardcollector
+      POSTGRES_DB: cardcollector
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env}
+      TZ: Europe/Rome
+    volumes:
+      - ${DATA_DIR:?set it in .env}/postgres:/var/lib/postgresql
+    shm_size: 256mb
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cardcollector -d cardcollector"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  roles:   # makes the roles of the app and of the jobs with the passwords of .env, then ends
+    image: postgres:18.7
+    entrypoint: ["psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "/ops/roles.sql"]
+    environment:
+      PGHOST: db
+      PGUSER: cardcollector
+      PGDATABASE: cardcollector
+      PGPASSWORD: ${DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in .env}
+      JOBS_DB_PASSWORD: ${JOBS_DB_PASSWORD:?set it in .env}
+    volumes:
+      - ./ops:/ops:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    image: amacneil/dbmate:2.39.0
+    command: ["--no-dump-schema", "--migration-lock", "migrate", "--strict"]
+    environment:
+      DATABASE_URL: postgres://cardcollector:${DB_PASSWORD}@db:5432/cardcollector?sslmode=disable
+    volumes:
+      - ./db:/db:ro
+    depends_on:
+      roles:   # a migration gives rights to the two roles
+        condition: service_completed_successfully
+
+  backup:
+    image: postgres:18.7
+    restart: unless-stopped
+    init: true
+    stop_signal: SIGTERM
+    entrypoint: ["bash", "/ops/backup.sh"]
+    command: ["schedule"]
+    environment:
+      PGHOST: db
+      PGUSER: cardcollector
+      PGDATABASE: cardcollector
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_TIME: "04:00"
+      TZ: Europe/Rome
+    volumes:
+      - ./ops:/ops:ro
+      - ${DATA_DIR}/backups:/backups
+    healthcheck:
+      test: ["CMD", "bash", "/ops/backup.sh", "status"]
+      interval: 1h
+      timeout: 10s
+      retries: 1
+      start_period: 10m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  prices:
+    image: python:3.14-slim
+    restart: unless-stopped
+    init: true
+    command: ["python", "/ops/prices.py", "schedule"]
+    environment:
+      FETCH_TIME: "06:00"
+      TZ: Europe/Rome
+    volumes:
+      - ./ops:/ops:ro
+      - ${DATA_DIR}/prices:/prices
+    healthcheck:
+      test: ["CMD", "python", "/ops/prices.py", "status"]
+      interval: 1h
+      timeout: 10s
+      retries: 1
+      start_period: 10m
+
+  app:
+    image: ghcr.io/francescodit/cardcollector:${APP_TAG:?give the command sh ops/update.sh tag}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${APP_PORT:-3100}:3000"   # the only open port of the stack
+    environment:
+      DATABASE_URL: postgres://cardcollector_app:${APP_DB_PASSWORD}@db:5432/cardcollector
+      APP_ORIGIN: ${APP_ORIGIN:-}   # empty, unless the app is opened with a name like cards.example.com or server.lan
+      DATA_DIR: /data
+      TZ: Europe/Rome
+    volumes:   # `photos` and `images` belong to the user 1000 of the image, and are made by hand before the first start
+      - ${DATA_DIR}/photos:/data/photos
+      - ${DATA_DIR}/images:/data/images
+      - ${DATA_DIR}/prices:/data/prices:ro
+    logging:   # as for `db`: without a size Docker keeps a log for ever
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  jobs:   # new sets, prices in the database, daily value, notices, clean up
+    image: ghcr.io/francescodit/cardcollector:${APP_TAG:?give the command sh ops/update.sh tag}
+    command: ["node", "jobs.js", "schedule"]
+    restart: unless-stopped
+    oom_score_adj: 500   # the file of Magic takes up to 1 GB: when the memory of the server ends, this stops and not the database. It starts again by itself
+    init: true
+    stop_grace_period: 1m
+    environment:
+      DATABASE_URL: postgres://cardcollector_jobs:${JOBS_DB_PASSWORD}@db:5432/cardcollector
+      DATA_DIR: /data
+      DAILY_TIME: "06:30"
+      YUGIPEDIA_CONTACT: ${YUGIPEDIA_CONTACT:-}   # in .env, because this file is public
+      TZ: Europe/Rome
+    volumes:
+      - ${DATA_DIR}/prices:/data/prices:ro
+      - ${DATA_DIR}/photos:/data/photos
+      - ${DATA_DIR}/sources:/data/sources   # answers of the sources to keep after an update
+    logging:   # as for `db`: without a size Docker keeps a log for ever
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "jobs.js", "status"]
+      interval: 1h
+      timeout: 10s
+      retries: 1
+      start_period: 10m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

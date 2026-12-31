@@ -1,0 +1,5 @@
+# Each package with an install script is named here, or `pnpm install` stops (WU-20, step 1).
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false

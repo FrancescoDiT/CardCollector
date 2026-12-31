@@ -1,0 +1,10 @@
+"use server";
+import { action } from "@/server/next.ts";
+import * as wishes from "@/server/wishes/wishes.ts";
+export const addWish = action(wishes.add);
+export const changeWish = action(wishes.change);
+export const oneMoreWish = action(wishes.oneMore);
+export const removeWishes = action(wishes.remove);
+export const createAlert = action(wishes.createAlert);
+export const changeAlert = action(wishes.changeAlert);
+export const removeAlert = action(wishes.removeAlert);

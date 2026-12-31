@@ -1,0 +1,41 @@
+/** The panel of the administrator for the accounts that were closed, by their person or by the administrator. */
+export const deletedUsers = {
+  text: "Accounts closed by their person or by you. Nobody can sign in with them, and their data stay here until you erase them.",
+  back: "Deleted users",
+  closedOn: "Closed on {day}",
+  dates: "Opened on {opened}. Closed on {closed}.",
+  lastNight: "The values are the ones of the last night.",
+  leftOut: "{n} without a price",
+  empty: {
+    title: "No account is closed",
+    text: "When somebody deletes their account, or you close it, it appears here with its cards and collections.",
+  },
+  gone: "This account was reactivated or erased meanwhile in another window",
+  view: { label: "What to look at", cards: "Cards", collections: "Collections", movements: "Movements" },
+  total: { value: "Value today", copies: "Copies", cards: "Different cards", collections: "Collections" },
+  column: { card: "Card", set: "Set", collections: "Collections", copies: "Copies", kind: "Kind", price: "Price per copy" },
+  cards: {
+    none: "This account has no cards",
+    search: "Search these cards",
+    notFound: "No card found",
+    notFoundText: "Try another name, code or set.",
+    photo: "Photo {n} of {name}, in a new tab",
+  },
+  collections: { none: "This account has no collections", completes: "Completes {set}", created: "Created on {day}", setCreated: "Created on {day}" },
+  movements: { none: "This account has no movements" },
+  export: { open: "Export", everything: "Complete copy, without the photos (JSON)", cards: "Table of the cards (CSV)" },
+  reactivate: {
+    open: "Reactivate",
+    question: "Reactivate the account of {name}?",
+    text: "{name} can sign in again with the same user name and password, and finds cards, collections and settings as they were. Only the address of the calendar has to be created again. If the password is lost, you can set a new one with a command on the server.",
+    done: "{name} can sign in again",
+  },
+  erase: {
+    open: "Erase for good",
+    question: "Erase the account of {name} for good?",
+    lost: "{copies, plural, =0 {Profile,} one {Profile, # copy,} other {Profile, # copies,}} collections, custom sets, movements, wishes and photos are erased. This cannot be undone.",
+    kept: "The user name is free again. The nightly copies of the database keep these data for about 12 more months. The backup of the server, which has the photos too, keeps them as long as its settings say.",
+    password: "Your password",
+    done: "The account of {name} is erased for good",
+  },
+} as const;

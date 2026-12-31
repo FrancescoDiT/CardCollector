@@ -1,0 +1,10 @@
+"use server";
+import * as collections from "@/server/collections/collections.ts";
+import { action } from "@/server/next.ts";
+export const createCollection = action(collections.create);
+export const updateCollection = action(collections.update);
+export const removeCollection = action(collections.remove);
+export const fillPlaces = action(collections.fill);
+export const moveCard = action(collections.moveCard);
+export const keepOrder = action(collections.keepOrder);
+export const backToArrival = action(collections.backToArrival);

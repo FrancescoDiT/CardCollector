@@ -1,0 +1,40 @@
+import type { search as english } from "../en/search.ts";
+import type { Same } from "../same.ts";
+
+export const search: Same<typeof english> = {
+  title: "Cerca ovunque",
+  button: "Cerca",
+  placeholder: "Carta, codice, espansione, collezione o pagina",
+  results: "Risultati",
+  count: "{n, plural, one {# risultato} other {# risultati}}",
+  none: "Nessun risultato per \"{query}\"",
+  noneHint: "Controlla il nome o il codice stampato sulla carta.",
+  group: {
+    before: "Aperti di recente",
+    owned: "Le tue carte",
+    others: "Carte che non hai",
+    sets: "Espansioni",
+    customSets: "Set personalizzati",
+    collections: "Collezioni",
+    filters: "Filtri salvati",
+    pages: "Pagine",
+    actions: "Azioni",
+  },
+  allCards: "{n, plural, one {Mostra l'unica carta} other {Mostra tutte le # carte}}",
+  cards: "{n, plural, one {# carta} other {# carte}}",
+  mode: { light: "Passa al tema chiaro", dark: "Passa al tema scuro" },
+  onlyGame: "Mostra solo {game}",
+  language: "Cambia lingua in inglese",
+  keys: { move: "scegli", open: "apri", close: "chiudi" },
+  alsoFound: {
+    home: "inizio",
+    sets: "espansioni uscite set personalizzati",
+    wishlist: "avvisi di prezzo",
+    trades: "scambi",
+    history: "storico cronologia",
+    analytics: "grafici statistiche",
+    import: "csv",
+    settings: "tema posti esporta backup",
+    account: "password accessi",
+  },
+};

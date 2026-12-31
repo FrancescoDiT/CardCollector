@@ -1,0 +1,37 @@
+This app is made with the work of others. Everything here is used as it is, without
+changes, except where this file says so.
+
+packages.txt     The licence of every package that is inside the app. The build writes it.
+
+react-bits.txt   React Bits, MIT licence with the Commons Clause. The backgrounds and the
+                 effects in src/components/bits are copies of its components, adapted here.
+                 https://github.com/DavidHDev/react-bits
+
+shadcn-ui.txt    shadcn/ui, MIT licence. The components in src/components/ui are copies
+                 of its ones, adapted here.
+                 https://github.com/shadcn-ui/ui
+
+fonts.txt        The fonts Archivo, Bricolage Grotesque and Geist, SIL Open Font License 1.1.
+                 https://github.com/google/fonts
+
+The app reads and writes pictures with these programs, which are under the GNU Lesser
+General Public License, version 3. Its text is in libheif-js.txt, with the one of the GNU
+General Public License, version 3.
+
+libvips          In the packages @img/sharp-libvips-*, together with the libraries that
+                 packages.txt lists under that name. sharp, which calls it, has the
+                 Apache License 2.0.
+                 How it is built:  https://github.com/lovell/sharp-libvips
+                 The source code:  https://github.com/libvips/libvips
+
+libheif-js       1.23.7. It is libheif, with the decoder libde265 inside, built for
+                 JavaScript. It opens the photos of an iPhone.
+                 How it is built:  https://github.com/catdad-experiments/libheif-js
+                 The source code:  https://github.com/strukturag/libheif
+                                   https://github.com/strukturag/libde265
+
+heic-decode.txt  heic-decode 2.1.0, ISC licence. It calls libheif-js.
+                 https://github.com/catdad-experiments/heic-decode
+
+In the image they are separate files in node_modules, which can be replaced with another
+version of them.
