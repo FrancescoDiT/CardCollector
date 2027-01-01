@@ -1,0 +1,5 @@
+*
+!ops/*.sh
+!ops/*.sql
+!ops/prices.py
+!db/migrations

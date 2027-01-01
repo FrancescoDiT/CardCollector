@@ -4,7 +4,7 @@ name: image
 on:
   push:
     branches: [main]
-    paths: ["app/**"]
+    paths: ["app/**", "db/migrations/**", "ops/**"]
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +31,8 @@ jobs:
           docker build -t "$IMAGE:latest" -t "$IMAGE:$tag" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$tag" app
+          docker build -t "$IMAGE:tools" -f ops/Dockerfile \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .   # for compose.zimaos.yaml
       - name: Publish
         env:
           TOKEN: ${{ github.token }}

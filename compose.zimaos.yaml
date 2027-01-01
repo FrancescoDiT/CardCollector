@@ -1,0 +1,157 @@
+# The whole app from the published images, to import in ZimaOS: see ops/README.md, "On ZimaOS, without a terminal".
+# First replace the three change-me below, each with its own password of only letters and digits: openssl rand -hex 24
+name: cardcollector
+services:
+  app:
+    image: ghcr.io/francescodit/cardcollector:latest
+    container_name: cardcollector-app
+    restart: unless-stopped
+    init: true
+    ports:
+      - target: 3000
+        published: "3100"
+        protocol: tcp
+    environment:
+      PGPASSWORD: &app_password 'change-me-1'
+      DATABASE_URL: postgres://cardcollector_app@db:5432/cardcollector
+      # Only when the app is opened with a name: the whole address, for example https://cards.example.com
+      APP_ORIGIN: ''
+      DATA_DIR: /data
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector/photos:/data/photos
+      - /DATA/AppData/cardcollector/images:/data/images
+      - /DATA/AppData/cardcollector/prices:/data/prices:ro
+    networks: [cardcollector]
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 15s
+      retries: 6
+      start_period: 30s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # New sets, prices in the database, daily value, notices
+  jobs:
+    image: ghcr.io/francescodit/cardcollector:latest
+    container_name: cardcollector-jobs
+    command: ["node", "jobs.js", "schedule"]
+    restart: unless-stopped
+    init: true
+    oom_score_adj: 500
+    stop_grace_period: 1m
+    environment:
+      PGPASSWORD: &jobs_password 'change-me-2'
+      DATABASE_URL: postgres://cardcollector_jobs@db:5432/cardcollector
+      # An address where Yugipedia can write to who asks for its pages. Without it they are not asked
+      YUGIPEDIA_CONTACT: ''
+      DATA_DIR: /data
+      DAILY_TIME: "06:30"
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector/prices:/data/prices:ro
+      - /DATA/AppData/cardcollector/photos:/data/photos
+      - /DATA/AppData/cardcollector/sources:/data/sources
+    networks: [cardcollector]
+    logging: *logging
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  db:
+    image: postgres:18.7
+    container_name: cardcollector-db
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
+    restart: unless-stopped
+    environment:
+      # It counts only at the first start: afterwards a new value here does not change it in the database
+      POSTGRES_PASSWORD: &db_password 'change-me-3'
+      POSTGRES_USER: cardcollector
+      POSTGRES_DB: cardcollector
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector/postgres:/var/lib/postgresql
+    networks: [cardcollector]
+    logging: *logging
+    shm_size: 256mb
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cardcollector -d cardcollector"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Makes the folders, the roles and the tables, then ends: "exited" is right for this one
+  setup:
+    image: ghcr.io/francescodit/cardcollector:tools
+    container_name: cardcollector-setup
+    restart: "no"
+    environment:
+      PGHOST: db
+      PGUSER: cardcollector
+      PGDATABASE: cardcollector
+      PGPASSWORD: *db_password
+      APP_DB_PASSWORD: *app_password
+      JOBS_DB_PASSWORD: *jobs_password
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector:/data
+    networks: [cardcollector]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # A dump of the database every night
+  backup:
+    image: ghcr.io/francescodit/cardcollector:tools
+    container_name: cardcollector-backup
+    command: ["bash", "/ops/backup.sh", "schedule"]
+    restart: unless-stopped
+    init: true
+    stop_signal: SIGTERM
+    environment:
+      PGHOST: db
+      PGUSER: cardcollector
+      PGDATABASE: cardcollector
+      PGPASSWORD: *db_password
+      BACKUP_TIME: "04:00"
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector/backups:/backups
+    networks: [cardcollector]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # The price files of Cardmarket, every day
+  prices:
+    image: ghcr.io/francescodit/cardcollector:tools
+    container_name: cardcollector-prices
+    command: ["python3", "/ops/prices.py", "schedule"]
+    restart: unless-stopped
+    init: true
+    stop_signal: SIGTERM
+    environment:
+      FETCH_TIME: "06:00"
+      TZ: Europe/Rome
+    volumes:
+      - /DATA/AppData/cardcollector/prices:/prices
+    networks: [cardcollector]
+
+# Named on every service: on the default network of Docker they would not find each other
+networks:
+  cardcollector: {}
+
+x-casaos:
+  main: app
+  scheme: http
+  hostname: ''
+  port_map: "3100"
+  index: /
+  title:
+    custom: CardCollector
+    en_us: CardCollector

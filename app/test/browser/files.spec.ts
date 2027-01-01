@@ -31,13 +31,13 @@ const begin = (app: App, name: string, path: string, first: boolean) =>
     });
     asked.end(() => { if (!first) done({ status: 0, leave }); });
   });
-/** Cards enough for eight megabytes or more: Linux keeps up to four by itself for somebody who does not read. */
-const manyCards = (app: App, name: string) => app.sql(`
+/** Cards enough for almost ten megabytes, or almost sixty with `long` notes: for somebody who does not read, a new Linux keeps up to 38 by itself, and a smaller file ends. */
+const manyCards = (app: App, name: string, long = false) => app.sql(`
   WITH person AS (SELECT user_id FROM portfolio.app_user WHERE username = $1),
   kinds AS (INSERT INTO portfolio.holding (user_id, variant_id, lang_code, condition_code)
             SELECT user_id, variant_id, lang, condition FROM person, catalog.printing_variant, unnest('{it,en,de,fr,es}'::text[]) lang, unnest('{MT,NM,EX,GD,LP,PL,PO}'::text[]) condition
             ON CONFLICT DO NOTHING RETURNING holding_id)
-  INSERT INTO portfolio.movement (holding_id, delta, kind, note) SELECT holding_id, 1, 'pack', repeat('a long note ', 120) FROM kinds`, [name]);
+  INSERT INTO portfolio.movement (holding_id, delta, kind, note) SELECT holding_id, 1, 'pack', repeat('a long note ', $2::int) FROM kinds`, [name, long ? 1000 : 120]);
 const open = async (app: App) => (await app.sql<{ n: number }>("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%'"))[0]!.n;
 
 test("a file becomes a draft, and its text comes back", async ({ app }) => {
@@ -69,7 +69,7 @@ test("the two files arrive whole, with their names", async ({ app }) => {
 });
 
 test("who leaves in the middle, or before the first byte, leaves nothing open", async ({ app }) => {
-  await manyCards(app, "mario");
+  await manyCards(app, "mario", true);
   const path = "/api/export/everything";
   for (let i = 0; i < 10; i++) {
     // The app can still be at the start of the one that was left before its first byte
@@ -90,7 +90,7 @@ test("who leaves in the middle, or before the first byte, leaves nothing open", 
 test("ten people who do not read: three go on, the others hear it, and the pages answer", async ({ app }) => {
   for (const name of PEOPLE) {
     await app.sql("WITH person AS (INSERT INTO portfolio.app_user (username) VALUES ($1) RETURNING user_id) INSERT INTO auth.session (token_hash, user_id, expires_at) SELECT sha256($1::text::bytea), user_id, now() + interval '1 day' FROM person", [name]);
-    await manyCards(app, name);
+    await manyCards(app, name, true);
   }
   const all = await Promise.all(PEOPLE.map((name) => begin(app, name, "/api/export/everything", true)));
   expect(all.map(({ status }) => status).sort()).toEqual([200, 200, 200, ...Array<number>(7).fill(503)]);

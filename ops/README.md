@@ -37,6 +37,23 @@ docker compose up -d jobs                                   # a service that is 
 docker compose exec jobs node jobs.js run cards yugipedia   # from then on every week by itself
 ```
 
+## On ZimaOS, without a terminal
+
+[compose.zimaos.yaml](../compose.zimaos.yaml) is the same app for the interface of ZimaOS, without the clone. Choose this way or "The first start", not both: they use the same folder and the same port.
+
+1. Copy the file and give each of the three `change-me` a password of its own, with only letters and digits. On a Mac this does it, and leaves the file ready to paste:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/FrancescoDiT/CardCollector/main/compose.zimaos.yaml | perl -pe 's/change-me-\d/`openssl rand -hex 24` =~ s{\n}{}r/e' | pbcopy
+   ```
+
+2. In ZimaOS choose **+**, *Install a customized app*, *Import*, and paste it. Do it once: with other passwords the database that is already there refuses the app.
+3. Open port 3100 of the server and create your account at once: the first one is the administrator.
+
+`cardcollector-setup` ends after some seconds, and it has to: it makes the folders and the tables. The commands of this page and of "The daily jobs" change only at the start: `docker exec cardcollector-jobs` in place of `docker compose exec jobs`, and `docker exec cardcollector-backup` in place of `docker compose exec backup`.
+
+To update, open the settings of the app in ZimaOS and save them: it takes the new images. Before a change of the database a backup goes by itself in `backups/updates`. `ops/update.sh` is not for this way.
+
 ## An update
 
 ```bash
