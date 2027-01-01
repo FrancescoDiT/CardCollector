@@ -34,6 +34,13 @@ update() {   # a function is read whole before it starts, and `git merge` can re
   docker image prune -af --filter label=org.opencontainers.image.source=https://github.com/FrancescoDiT/CardCollector --filter until=720h
 }
 
+case $(git remote get-url origin) in
+  *github.com*) ;;
+  *)
+    echo "This folder does not come from GitHub, and only the commits of GitHub have an image. Nothing has changed." >&2
+    echo "On the server, as in ops/README.md: git clone https://github.com/FrancescoDiT/CardCollector.git repo" >&2
+    exit 1 ;;
+esac
 case "${1:-}" in
   "") update ;;
   tag) APP_TAG=$(image_of HEAD); write_tag ;;

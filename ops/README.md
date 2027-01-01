@@ -30,6 +30,13 @@ Then open `http://<number of the server>:3100` and **create your account at once
 
 The app is empty until the first import of the catalogues: the commands are in [app/README.md](../app/README.md), "The daily jobs".
 
+The Italian codes of the newest sets of Yu-Gi-Oh! come from Yugipedia, which wants to know whom to write to. Write an address or a page of yours after `YUGIPEDIA_CONTACT=`, in `.env`: only Yugipedia receives it. Then, when the two imports of Yu-Gi-Oh! have ended:
+
+```bash
+docker compose up -d jobs                                   # a service that is already running keeps the old values
+docker compose exec jobs node jobs.js run cards yugipedia   # from then on every week by itself
+```
+
 ## An update
 
 ```bash
@@ -84,6 +91,7 @@ docker compose up -d
 | What you see | What to do |
 | --- | --- |
 | `required variable APP_TAG is missing a value` | `sh ops/update.sh tag` |
+| `This folder does not come from GitHub` | The command was given in another copy of the code, for example on the computer where it is written. Give it on the server, in the folder `repo` of "The first start" |
 | `GitHub does not give the image`, or `denied` | The image is not ready yet, or its package on GitHub is still private: "Change visibility", in the settings of the package, makes it public |
 | `app` is `Restarting` | `docker compose logs app`. With `it cannot`, the folders are missing or belong to root: the line with `chown` above, in the folder `cardcollector` |
 | `service "roles" didn't complete`, and its log says `password authentication failed` | `DB_PASSWORD` is not the one of the database any more. `docker compose exec db psql -U cardcollector` and then `\password` gives it the one of `.env`. Then `docker compose up -d` |
